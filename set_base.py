@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""사이트 기준 주소(베이스 URL)를 한 번에 바꾼다. 사용: python3 set_base.py https://org.github.io/"""
-import sys, re, json
-base = sys.argv[1]
-if not base.endswith('/'):
-    base += '/'
+"""사이트 기준 주소(베이스 URL)를 바꾼다. 기존 베이스만 치환하고 경로(img/og.jpg 등)는 보존.
+사용: python3 set_base.py https://org.github.io/"""
+import sys, re
+base = sys.argv[1] if sys.argv[1].endswith('/') else sys.argv[1] + '/'
 s = open('index.html', encoding='utf-8').read()
-s = re.sub(r'https://[a-z0-9.\-]+github\.io/[^"]*?(?=["\s])', base, s)
-s = re.sub(r'https://[a-z0-9.\-]+github\.io/doanxi-sentumriche/', base, s)
-s = re.sub(r'https://doanxi-sentumriche\.netlify\.app/', base, s)
+# 이전 베이스(host+첫 경로 세그먼트) 탐지: 알려진 패턴만 교체
+old = set(re.findall(r'https://[a-z0-9.\-]+github\.io/(?:[a-z0-9\-]+/)?', s))
+old |= set(re.findall(r'https://doanxi-sentumriche\.netlify\.app/', s))
+for o in sorted(old, key=len, reverse=True):
+    s = s.replace(o, base)
 open('index.html', 'w', encoding='utf-8').write(s)
 open('robots.txt','w',encoding='utf-8').write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % base)
 open('sitemap.xml','w',encoding='utf-8').write(
