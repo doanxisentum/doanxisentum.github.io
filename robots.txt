@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://parksonghee860328-cloud.github.io/doanxi-sentumriche/sitemap.xml
